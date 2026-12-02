@@ -26,7 +26,9 @@ Un **registrador de telemetría para motocicleta** basado en un **ESP32-WROOM-32
 
 - **Control con Guantes:** 1 botón físico (`REC / STOP`, pulsación larga `ZERO 0°` + reset) y 2 LEDs de estado (GPS Fix y REC/SD).
 
-- **Analizador Post-Ruta en Python (`tools/analyze_log.py`):** Grafico de tumbada, velocidad, fuerzas G y mapa GPS, con ajuste del filtro en tiempo real (`--recompute`).
+- **Analizador Post-Ruta en Python (`tools/analyze_log.py`):** Genera una hoja de telemetría estilo F1 (cabecera con distancia y duración, inclinación, velocidad, fuerzas G, mapa GPS y diagrama **G-G Friction Circle**), con exportación a PNG (`--save`) y ajuste offline del filtro (`--recompute`).
+
+  ![Telemetry Preview](telemetry_preview.png)
 
 ---
 
@@ -117,7 +119,7 @@ bike-datalogger/
 │   ├── sw.js                      # Service Worker Cache-First offline (cero CDNs externas)
 │   └── icons/                     # Icono vectorial SVG + PNGs 192/512/maskable
 └── tools/
-    ├── analyze_log.py             # Graficador post-ruta de 4 paneles + afinador de filtro offline
+    ├── analyze_log.py             # Graficador post-ruta estilo F1 (KPIs, mapa GPS, círculo G-G) + afinador offline
     └── requirements.txt
 ```
 
@@ -164,8 +166,11 @@ Web Bluetooth exige **HTTPS** (o `localhost` al probar en PC):
 ```bash
 pip install -r tools/requirements.txt
 
-# Graficar una ruta real grabada en tu tarjeta microSD
+# Graficar una ruta real grabada en tu tarjeta microSD (ventana interactiva)
 python tools/analyze_log.py /ruta/a/ride_20261202_0001.csv
+
+# Exportar la hoja de telemetría estilo F1 directamente a una imagen PNG en alta resolución
+python tools/analyze_log.py /ruta/a/ride_20261202_0001.csv --save resumen_ruta.png
 
 # Re-simular el filtro complementario offline variando los parámetros de ajuste
 python tools/analyze_log.py ride_20261202_0001.csv --recompute --alpha 0.985 --lpf 0.45

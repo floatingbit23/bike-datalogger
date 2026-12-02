@@ -26,7 +26,9 @@ A **motorcycle telemetry data logger** built on an **ESP32-WROOM-32**. It measur
 
 - **Glove-Friendly Controls:** 1 physical button (`REC / STOP`, long press `ZERO 0°` + reset) and 2 status LEDs (GPS Fix & REC/SD).
 
-- **Python Post-Ride Analyzer (`tools/analyze_log.py`):** Plots lean, speed, G-forces, and GPS route map, with offline filter tuning (`--recompute`).
+- **Python Post-Ride Analyzer (`tools/analyze_log.py`):** Generates an F1-style telemetry sheet (KPI strip with distance & duration, lean angle, speed, braking/accel & lateral G, GPS route map, and G-G Friction Circle), with PNG export (`--save`) and offline filter tuning (`--recompute`).
+
+  ![Telemetry Preview](telemetry_preview.png)
 
 ---
 
@@ -117,7 +119,7 @@ bike-datalogger/
 │   ├── sw.js                      # Cache-First offline Service Worker (zero external CDNs)
 │   └── icons/                     # Vector SVG + 192/512/maskable PNG icons
 └── tools/
-    ├── analyze_log.py             # Post-ride 4-panel telemetry plotter + offline filter tuner
+    ├── analyze_log.py             # F1-style post-ride telemetry plotter (KPIs, map, G-G circle) + filter tuner
     └── requirements.txt
 ```
 
@@ -164,8 +166,11 @@ Web Bluetooth requires **HTTPS** (or `localhost` when testing on a PC):
 ```bash
 pip install -r tools/requirements.txt
 
-# Plot a real ride recorded on your microSD card
+# Plot a real ride recorded on your microSD card (interactive window)
 python tools/analyze_log.py /path/to/ride_20261202_0001.csv
+
+# Export the F1-style telemetry dashboard directly to a high-DPI PNG image
+python tools/analyze_log.py /path/to/ride_20261202_0001.csv --save ride_summary.png
 
 # Re-simulate the complementary filter offline with different tuning parameters
 python tools/analyze_log.py ride_20261202_0001.csv --recompute --alpha 0.985 --lpf 0.45
