@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MotoLogger — Lean &amp; Telemetry</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="cockpit">
+    <!-- =================================================================== -->
+    <!-- TOP STATUS & CONNECTION BAR                                         -->
+    <!-- =================================================================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="./icons/icon.svg" alt="MotoLogger Icon" class="brand-icon">
+        <span class="brand-title">MotoLogger</span>
+        <span id="badge-ble" class="status-pill pill-muted">BLE OFF</span>
+        <span id="badge-gps" class="status-pill pill-warn">GPS 0 SAT</span>
+        <span id="badge-sd" class="status-pill pill-muted">SD --</span>
+        <span id="badge-rec" class="status-pill pill-muted">STANDBY</span>
+        <span id="badge-wakelock" class="status-pill pill-muted" title="Screen Wake Lock">WAKE OFF</span>
+      </div>
+
+      <div class="connect-group">
+        <button id="btn-connect" class="btn-top btn-primary" type="button">
+          Connect MotoLogger
+        </button>
+        <button id="btn-demo" class="btn-top btn-secondary" type="button">
+          Demo Mode
+        </button>
+        <button id="btn-fullscreen" class="btn-top btn-icon" type="button" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          &#x26F6;
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- MAIN TELEMETRY GRID (LEFT PEAKS | CENTRAL LEAN GAUGE | RIGHT/SPEED) -->
+    <!-- =================================================================== -->
+    <main class="telemetry-grid">
+      <!-- LEFT COLUMN: LEFT PEAKS + BRAKE / ACCEL G-BAR -->
+      <section class="side-col">
+        <div class="card peak-card peak-left">
+          <div class="card-header">
+            <span class="card-label">LEFT LEAN</span>
+            <span id="corner-hold-left-tag" class="hold-tag">LAST CORNER</span>
+          </div>
+          <div id="val-corner-left" class="peak-corner-val">0.0&deg;</div>
+          <div class="session-row">
+            <span class="session-label">SESSION MAX</span>
+            <span id="val-session-left" class="session-val">0.0&deg;</span>
+          </div>
+        </div>
+
+        <div class="card g-card">
+          <div class="card-header">
+            <span class="card-label">BRAKE / ACCEL</span>
+            <span id="val-brake-g" class="g-num">0.00 G</span>
+          </div>
+          <!-- Bidirectional horizontal bar: left = ACCEL (green), right = BRAKE (red) -->
+          <div class="gbar-track">
+            <div class="gbar-center-line"></div>
+            <div id="gbar-accel-fill" class="gbar-fill gbar-accel"></div>
+            <div id="gbar-brake-fill" class="gbar-fill gbar-brake"></div>
+          </div>
+          <div class="gbar-labels">
+            <span>ACCEL</span>
+            <span>0 G</span>
+            <span>BRAKE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: SEMICIRCULAR LEAN GAUGE + ARTIFICIAL HORIZON -->
+      <section class="center-col">
+        <div class="gauge-wrap">
+          <svg id="lean-svg" viewBox="0 0 420 250" class="lean-svg" aria-label="Motorcycle Lean Angle Gauge">
+            <!-- Outer semicircular track (-60 deg to +60 deg, radius 172 around 210, 206) -->
+            <path id="arc-bg"
+                  d="M 61.0 120.0 A 172 172 0 0 1 359.0 120.0"
+                  fill="none" stroke="#1e293b" stroke-width="22" stroke-linecap="round"/>
+
+            <!-- Threshold zone reference guide (subtle outer hairline) -->
+            <path d="M 151.2 44.4 A 172 172 0 0 1 268.8 44.4"
+                  fill="none" stroke="#22c55e" stroke-opacity="0.28" stroke-width="4"/>
+            <path d="M 111.3 65.1 A 172 172 0 0 1 151.2 44.4"
+                  fill="none" stroke="#facc15" stroke-opacity="0.32" stroke-width="4"/>
+            <path d="M 268.8 44.4 A 172 172 0 0 1 308.7 65.1"
+                  fill="none" stroke="#facc15" stroke-opacity="0.32" stroke-width="4"/>
+            <path d="M 61.0 120.0 A 172 172 0 0 1 111.3 65.1"
+                  fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-width="4"/>
+            <path d="M 308.7 65.1 A 172 172 0 0 1 359.0 120.0"
+                  fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-width="4"/>
+
+            <!-- Dynamic active lean arc from 0 deg to current lean angle -->
+            <path id="arc-active" d="" fill="none" stroke="#22c55e" stroke-width="22" stroke-linecap="round"/>
+
+            <!-- Degree tick marks & labels (populated cleanly by app.js) -->
+            <g id="gauge-ticks"></g>
+
+            <!-- Vertical 0-degree dashed reference line -->
+            <line x1="210" y1="42" x2="210" y2="206"
+                  stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/>
+
+            <!-- Last-corner peak marker on the arc -->
+            <circle id="marker-corner-peak" cx="210" cy="34" r="6" fill="#38bdf8" opacity="0"/>
+
+            <!-- Artificial horizon bar & leaning indicator needle (rotated by app.js) -->
+            <g id="horizon-group" transform="rotate(0 210 206)">
+              <!-- Artificial horizon wings -->
+              <line x1="106" y1="206" x2="314" y2="206"
+                    stroke="#38bdf8" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+              <!-- Center lean pointer needle -->
+              <line x1="210" y1="206" x2="210" y2="54"
+                    stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+              <!-- Dot tip at outer arc -->
+              <circle id="needle-tip" cx="210" cy="34" r="10" fill="#22c55e" stroke="#f8fafc" stroke-width="3"/>
+            </g>
+
+            <!-- Center pivot -->
+            <circle cx="210" cy="206" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+          </svg>
+
+          <!-- Giant high-contrast digital lean readout overlaid cleanly at bottom center -->
+          <div class="lean-readout">
+            <span id="val-lean-dir" class="lean-dir">--</span>
+            <span id="val-lean-deg" class="lean-num">0.0&deg;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RIGHT PEAKS + SPEEDOMETER & LATERAL G -->
+      <section class="side-col">
+        <div class="card peak-card peak-right">
+          <div class="card-header">
+            <span class="card-label">RIGHT LEAN</span>
+            <span id="corner-hold-right-tag" class="hold-tag">LAST CORNER</span>
+          </div>
+          <div id="val-corner-right" class="peak-corner-val">0.0&deg;</div>
+          <div class="session-row">
+            <span class="session-label">SESSION MAX</span>
+            <span id="val-session-right" class="session-val">0.0&deg;</span>
+          </div>
+        </div>
+
+        <div class="card speed-card">
+          <div class="speed-main">
+            <span id="val-speed" class="speed-num">0</span>
+            <span class="speed-unit">km/h</span>
+          </div>
+          <div class="lat-row">
+            <span class="session-label">LATERAL G</span>
+            <span id="val-lat-g" class="lat-val">0.00 G</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM GLOVE-FRIENDLY CONTROL BUTTONS (3 LARGE TOUCH TARGETS)       -->
+    <!-- =================================================================== -->
+    <footer class="controls-bar">
+      <button id="btn-rec" class="btn-ctrl btn-rec" type="button">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span id="btn-rec-label">REC / STOP</span>
+      </button>
+
+      <button id="btn-reset-peaks" class="btn-ctrl btn-reset" type="button">
+        RESET PEAKS
+      </button>
+
+      <button id="btn-zero" class="btn-ctrl btn-zero" type="button">
+        ZERO 0&deg;
+      </button>
+    </footer>
+
+    <!-- Subtle transient toast for command feedback & safety warnings -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

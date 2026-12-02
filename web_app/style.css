@@ -1,0 +1,522 @@
+/* ============================================================================
+ * MotoLogger Handlebar PWA — High-Contrast Landscape Dark Cockpit Theme
+ * Zero external fonts or CDNs (100% offline-ready on Android 16 Chrome)
+ * ============================================================================ */
+
+:root {
+  --bg:          #070b14;
+  --surface:     #0f172a;
+  --surface-alt: #162033;
+  --border:      #24324a;
+  --text:        #f8fafc;
+  --text-muted:  #94a3b8;
+
+  /* Exact lean angle color thresholds from specification */
+  --lean-green:  #22c55e;   /* < 20 deg  */
+  --lean-yellow: #facc15;   /* 20-35 deg */
+  --lean-red:    #ef4444;   /* > 35 deg  */
+  --accent-cyan: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+}
+
+/* Main full-viewport cockpit grid */
+.cockpit {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  width: 100vw;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top))
+           max(12px, env(safe-area-inset-right))
+           max(8px, env(safe-area-inset-bottom))
+           max(12px, env(safe-area-inset-left));
+}
+
+/* ============================================================================
+ * TOP BAR (STATUS PILLS + CONNECT / DEMO BUTTONS)
+ * ============================================================================ */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  margin-right: 4px;
+}
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-muted {
+  background: #1e293b;
+  color: var(--text-muted);
+  border-color: #334155;
+}
+
+.pill-ok {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.pill-warn {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.pill-danger {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.pill-rec-active {
+  background: rgba(239, 68, 68, 0.28);
+  color: #ffffff;
+  border-color: #ef4444;
+  animation: pulseRec 1.1s infinite;
+}
+
+@keyframes pulseRec {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  50%      { box-shadow: 0 0 12px 3px rgba(239, 68, 68, 0.75); }
+}
+
+.connect-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-top {
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.btn-top:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn-primary.connected {
+  background: #16a34a;
+}
+
+.btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.btn-secondary.active {
+  background: #0ea5e9;
+  color: #04131e;
+  border-color: #38bdf8;
+}
+
+.btn-icon {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  padding: 8px 11px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ============================================================================
+ * MAIN 3-COLUMN LANDSCAPE TELEMETRY AREA
+ * ============================================================================ */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+
+.side-col {
+  display: grid;
+  grid-template-rows: 1.2fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.hold-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #1e293b;
+  color: var(--text-muted);
+}
+
+.hold-tag.holding {
+  background: rgba(56, 189, 248, 0.22);
+  color: var(--accent-cyan);
+}
+
+/* Peak Hold Display */
+.peak-corner-val {
+  font-size: clamp(2rem, 5.2vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.session-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.session-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.session-val {
+  font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+/* Brake / Acceleration G-Bar */
+.g-num {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gbar-track {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  background: #090e1a;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.gbar-center-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #64748b;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.gbar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  transition: width 0.06s linear;
+}
+
+.gbar-accel {
+  right: 50%;
+  background: linear-gradient(270deg, #16a34a, #4ade80);
+}
+
+.gbar-brake {
+  left: 50%;
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.gbar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+/* Speedometer & Lateral G Card */
+.speed-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.speed-num {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.lat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.lat-val {
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-cyan);
+}
+
+/* ============================================================================
+ * CENTRAL LEAN GAUGE
+ * ============================================================================ */
+.center-col {
+  background: radial-gradient(circle at 50% 65%, #121c31 0%, var(--surface) 72%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gauge-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 6px;
+}
+
+.lean-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.lean-readout {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: rgba(7, 11, 20, 0.78);
+  padding: 4px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(51, 65, 85, 0.7);
+}
+
+.lean-dir {
+  font-size: clamp(1.2rem, 2.8vw, 2rem);
+  font-weight: 900;
+  color: var(--text-muted);
+}
+
+.lean-num {
+  font-size: clamp(2.4rem, 6.2vw, 4.6rem);
+  font-weight: 950;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--lean-green);
+}
+
+/* ============================================================================
+ * GLOVE-FRIENDLY BOTTOM CONTROLS (3 BIG BUTTONS)
+ * ============================================================================ */
+.controls-bar {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-ctrl {
+  min-height: 54px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-ctrl:active {
+  transform: scale(0.97);
+}
+
+.btn-rec {
+  background: #1e293b;
+  border-color: #ef4444;
+}
+
+.btn-rec.recording {
+  background: #dc2626;
+  border-color: #fca5a5;
+}
+
+.rec-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.btn-rec.recording .rec-dot {
+  background: #ffffff;
+  animation: pulseRec 1s infinite;
+}
+
+.btn-reset {
+  background: #1e293b;
+  border-color: #38bdf8;
+}
+
+.btn-zero {
+  background: #1e293b;
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+/* ============================================================================
+ * TOAST FEEDBACK BANNER
+ * ============================================================================ */
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Portrait fallback so the layout remains usable even before rotating the phone */
+@media (max-aspect-ratio: 1 / 1) {
+  .telemetry-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.3fr 1fr;
+  }
+  .center-col {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}

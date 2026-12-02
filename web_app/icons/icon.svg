@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Dark cockpit radial background -->
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#182235"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </radialGradient>
+
+    <!-- Progressive lean arc gradient: green (<20 deg) -> yellow (20-35) -> orange/red (>35) -->
+    <linearGradient id="leanArcGrad" x1="256" y1="112" x2="405" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="45%" stop-color="#eab308"/>
+      <stop offset="78%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+
+    <!-- Soft glow wedge under the active right lean sector -->
+    <linearGradient id="wedgeGrad" x1="256" y1="150" x2="365" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#eab308" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0.26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full square dark canvas (safe for both standard and adaptive launcher masks) -->
+  <rect width="512" height="512" rx="96" fill="url(#bgGrad)"/>
+
+  <!-- Active lean sector wedge (0 deg to +42 deg right, centered at pivot 256, 368) -->
+  <path d="M 256 368 L 256 176 A 192 192 0 0 1 384 225 Z" fill="url(#wedgeGrad)"/>
+
+  <!-- Background semicircular gauge track (-60 deg to +60 deg, radius 214 around 256, 368) -->
+  <path d="M 71 261 A 214 214 0 0 1 441 261"
+        fill="none" stroke="#334155" stroke-width="24" stroke-linecap="round"/>
+
+  <!-- Colored active lean arc from 0 deg to +42 deg -->
+  <path d="M 256 154 A 214 214 0 0 1 399 209"
+        fill="none" stroke="url(#leanArcGrad)" stroke-width="24" stroke-linecap="round"/>
+
+  <!-- Scale tick marks around the inner arc -->
+  <g stroke="#64748b" stroke-width="6" stroke-linecap="round">
+    <line x1="256" y1="176" x2="256" y2="198"/>
+    <line x1="296" y1="181" x2="291" y2="202"/>
+    <line x1="334" y1="195" x2="325" y2="215"/>
+    <line x1="368" y1="218" x2="355" y2="236"/>
+    <line x1="396" y1="248" x2="379" y2="262"/>
+    <line x1="216" y1="181" x2="221" y2="202"/>
+    <line x1="178" y1="195" x2="187" y2="215"/>
+    <line x1="144" y1="218" x2="157" y2="236"/>
+    <line x1="116" y1="248" x2="133" y2="262"/>
+  </g>
+
+  <!-- Vertical dashed 0-degree centerline -->
+  <line x1="256" y1="198" x2="256" y2="368"
+        stroke="#475569" stroke-width="6" stroke-dasharray="12 12" stroke-linecap="round"/>
+
+  <!-- Road horizon baseline -->
+  <line x1="92" y1="382" x2="420" y2="382"
+        stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Leaning motorcycle & rider group (rotated +42 deg around rear tire contact patch 256, 368) -->
+  <g transform="rotate(42 256 368)">
+    <!-- White needle extending from helmet to arc dot -->
+    <line x1="256" y1="240" x2="256" y2="154"
+          stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+
+    <!-- Handlebar grips & footpegs -->
+    <line x1="198" y1="230" x2="228" y2="246" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+    <line x1="284" y1="246" x2="314" y2="230" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+    <line x1="204" y1="308" x2="224" y2="308" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+    <line x1="288" y1="308" x2="308" y2="308" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Rear sportbike tire (capsule with white outline and center tread groove) -->
+    <rect x="228" y="294" width="56" height="86" rx="28"
+          fill="#0f172a" stroke="#f8fafc" stroke-width="9"/>
+    <line x1="256" y1="312" x2="256" y2="362" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Tail cowl / rider jacket shoulders -->
+    <path d="M 218 294 L 228 248 L 284 248 L 294 294 Z"
+          fill="#f8fafc" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Red tail-light / racing stripe -->
+    <path d="M 232 273 Q 256 286 280 273"
+          fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Rider cyan helmet with specular highlight -->
+    <circle cx="256" cy="222" r="24" fill="#38bdf8"/>
+    <path d="M 244 212 A 15 15 0 0 1 264 209"
+          fill="none" stroke="#e0f2fe" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Red target dot on the lean arc -->
+    <circle cx="256" cy="154" r="18" fill="#ef4444" stroke="#f8fafc" stroke-width="7"/>
+  </g>
+
+  <!-- Tire contact pivot highlight dot -->
+  <circle cx="256" cy="368" r="10" fill="#38bdf8"/>
+</svg>
