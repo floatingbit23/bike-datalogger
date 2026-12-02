@@ -7,10 +7,10 @@
  *      event pre-caches every local HTML, CSS, JS, JSON, and icon file into the
  *      smartphone's Cache Storage.
  *   2. On the motorcycle with ZERO mobile coverage, the `fetch` listener intercepts
- *      all asset requests and serves them instantaneously from local cache.
+ *      same-origin asset requests and serves them instantaneously from local cache.
  */
 
-const CACHE_NAME = 'motologger-pwa-v1';
+const CACHE_NAME = 'motologger-pwa-v2';
 
 // Every asset required for 100% offline operation (ZERO external CDNs)
 const CORE_ASSETS = [
@@ -29,7 +29,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
-  // Activate immediately so updates take effect without manual cache clearing
   self.skipWaiting();
 });
 
@@ -47,7 +46,12 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // Ignore non-GET methods and any cross-origin / browser-extension requests
   if (event.request.method !== 'GET') {
+    return;
+  }
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) {
     return;
   }
 
@@ -56,6 +60,7 @@ self.addEventListener('fetch', (event) => {
       if (cachedResponse) {
         return cachedResponse;
       }
+
       return fetch(event.request)
         .then((networkResponse) => {
           if (
@@ -68,7 +73,16 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => {
+          // Only serve index.html as an offline fallback for page navigations;
+          // returning HTML for an icon/asset request breaks image decoding!
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html').then(
+              (fallback) => fallback || new Response('Offline', { status: 503 })
+            );
+          }
+          return new Response('', { status: 503, statusText: 'Offline' });
+        });
     })
   );
 });
